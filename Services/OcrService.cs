@@ -45,7 +45,7 @@ public sealed class OcrService : IDisposable
     {
         try
         {
-            await foreach (var id in _queue.Reader.ReadAllAsync(_cts.Token))
+            await foreach (var id in _queue.Reader.ReadAllAsync(_cts.Token).ConfigureAwait(false))
             {
                 var item = _store.Query("All", null, string.Empty).FirstOrDefault(i => i.Id == id);
                 if (item is null || item.Kind != ClipKind.Image) continue;
@@ -59,7 +59,7 @@ public sealed class OcrService : IDisposable
 
                 try
                 {
-                    var text = await RunOcrProcessAsync(fullPath, _cts.Token);
+                    var text = await RunOcrProcessAsync(fullPath, _cts.Token).ConfigureAwait(false);
                     var status = string.IsNullOrWhiteSpace(text) ? OcrStatus.Empty : OcrStatus.Done;
                     _store.UpdateOcrResult(id, text, status);
                 }
@@ -105,7 +105,7 @@ public sealed class OcrService : IDisposable
 
         try
         {
-            await process.WaitForExitAsync(timeoutCts.Token);
+            await process.WaitForExitAsync(timeoutCts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -113,8 +113,8 @@ public sealed class OcrService : IDisposable
             throw;
         }
 
-        var output = await stdoutTask;
-        _ = await stderrTask;
+        var output = await stdoutTask.ConfigureAwait(false);
+        _ = await stderrTask.ConfigureAwait(false);
 
         if (process.ExitCode != 0)
             throw new InvalidOperationException($"OCR exited with code {process.ExitCode}");

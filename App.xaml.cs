@@ -29,7 +29,7 @@ public partial class App : Application
 
         if (e.Args.Contains("--self-test", StringComparer.OrdinalIgnoreCase))
         {
-            var code = RunSelfTest();
+            var code = Task.Run(RunSelfTest).GetAwaiter().GetResult();
             Shutdown(code);
             return;
         }

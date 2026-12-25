@@ -1,0 +1,49 @@
+# Build outputs
+bin/
+obj/
+out/
+publish/
+
+# ClipVault local data & user settings (never commit copied clipboard history)
+Vault/
+**/Vault/
+clipvault.settings.json
+selftest_result.txt
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+*.swp
+*.swo
+
+# Test & coverage results
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.cache
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

@@ -8,7 +8,6 @@ $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 
-$null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
 $null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics.Imaging, ContentType = WindowsRuntime]
 $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
 $null = [Windows.Globalization.Language, Windows.Globalization, ContentType = WindowsRuntime]
@@ -33,32 +32,37 @@ function Await-WinRT {
 }
 
 $resolvedPath = (Resolve-Path -LiteralPath $ImagePath).Path
-$file = Await-WinRT -Operation ([Windows.Storage.StorageFile]::GetFileFromPathAsync($resolvedPath)) -ResultType ([Windows.Storage.StorageFile])
-$stream = Await-WinRT -Operation ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) -ResultType ([Windows.Storage.Streams.IRandomAccessStream])
+$fileStream = [System.IO.File]::OpenRead($resolvedPath)
 try {
-    $decoder = Await-WinRT -Operation ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) -ResultType ([Windows.Graphics.Imaging.BitmapDecoder])
-    $bitmap = Await-WinRT -Operation ($decoder.GetSoftwareBitmapAsync()) -ResultType ([Windows.Graphics.Imaging.SoftwareBitmap])
+    $ras = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($fileStream)
     try {
-        $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
-        if ($null -eq $engine) {
-            $lang = [Windows.Globalization.Language]::new('en-US')
-            $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($lang)
-        }
-        if ($null -eq $engine) {
-            throw 'No Windows OCR language pack available.'
-        }
+        $decoder = Await-WinRT -Operation ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($ras)) -ResultType ([Windows.Graphics.Imaging.BitmapDecoder])
+        $bitmap = Await-WinRT -Operation ($decoder.GetSoftwareBitmapAsync()) -ResultType ([Windows.Graphics.Imaging.SoftwareBitmap])
+        try {
+            $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+            if ($null -eq $engine) {
+                $lang = [Windows.Globalization.Language]::new('en-US')
+                $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($lang)
+            }
+            if ($null -eq $engine) {
+                throw 'No Windows OCR language pack available.'
+            }
 
-        $ocrResult = Await-WinRT -Operation ($engine.RecognizeAsync($bitmap)) -ResultType ([Windows.Media.Ocr.OcrResult])
-        $lines = @()
-        foreach ($line in $ocrResult.Lines) {
-            $lines += $line.Text
+            $ocrResult = Await-WinRT -Operation ($engine.RecognizeAsync($bitmap)) -ResultType ([Windows.Media.Ocr.OcrResult])
+            $lines = @()
+            foreach ($line in $ocrResult.Lines) {
+                $lines += $line.Text
+            }
+            [Console]::Out.Write(($lines -join [Environment]::NewLine))
         }
-        [Console]::Out.Write(($lines -join [Environment]::NewLine))
+        finally {
+            $bitmap.Dispose()
+        }
     }
     finally {
-        $bitmap.Dispose()
+        $ras.Dispose()
     }
 }
 finally {
-    $stream.Dispose()
+    $fileStream.Dispose()
 }
