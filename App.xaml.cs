@@ -21,7 +21,12 @@ public partial class App : Application
     private TrayService? _tray;
     private MainWindow? _mainWindow;
     private EventWaitHandle? _showSignal;
+    private EventWaitHandle? _exitSignal;
     private CancellationTokenSource? _signalCts;
+
+    private const string MutexName = @"Local\ClipVault_SingleInstance_Mutex";
+    private const string ShowSignalName = @"Local\ClipVault_ShowPopup_Event";
+    private const string ExitSignalName = @"Local\ClipVault_Exit_Event";
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -34,16 +39,29 @@ public partial class App : Application
             return;
         }
 
-        const string mutexName = @"Local\ClipVault_SingleInstance_Mutex";
-        const string signalName = @"Local\ClipVault_ShowPopup_Event";
+        if (e.Args.Contains("--stop", StringComparer.OrdinalIgnoreCase) ||
+            e.Args.Contains("--exit", StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                using var exitEvt = EventWaitHandle.OpenExisting(ExitSignalName);
+                exitEvt.Set();
+            }
+            catch
+            {
+                // No running instance listening on exit event
+            }
+            Shutdown(0);
+            return;
+        }
 
-        _singleInstanceMutex = new Mutex(initiallyOwned: true, mutexName, out var createdNew);
+        _singleInstanceMutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
         if (!createdNew)
         {
             // Signal the already-running instance to show its popup
             try
             {
-                using var existingEvent = EventWaitHandle.OpenExisting(signalName);
+                using var existingEvent = EventWaitHandle.OpenExisting(ShowSignalName);
                 existingEvent.Set();
             }
             catch { }
@@ -51,9 +69,10 @@ public partial class App : Application
             return;
         }
 
-        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, signalName);
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName);
+        _exitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ExitSignalName);
         _signalCts = new CancellationTokenSource();
-        Task.Run(() => WaitForShowSignal(_signalCts.Token));
+        Task.Run(() => WaitForSignals(_signalCts.Token));
 
         _store = new VaultStore();
         ImageThumbnailConverter.PathResolver = _store.ResolveFullPath;
@@ -91,15 +110,23 @@ public partial class App : Application
         }
     }
 
-    private void WaitForShowSignal(CancellationToken ct)
+    private void WaitForSignals(CancellationToken ct)
     {
         try
         {
-            while (!ct.IsCancellationRequested && _showSignal is not null)
+            if (_showSignal is null || _exitSignal is null) return;
+            var handles = new WaitHandle[] { _showSignal, _exitSignal };
+            while (!ct.IsCancellationRequested)
             {
-                if (_showSignal.WaitOne(250))
+                var idx = WaitHandle.WaitAny(handles, 250);
+                if (idx == 0)
                 {
                     Dispatcher.Invoke(() => _mainWindow?.ShowPopup());
+                }
+                else if (idx == 1)
+                {
+                    Dispatcher.Invoke(ExitCleanly);
+                    return;
                 }
             }
         }
@@ -125,7 +152,8 @@ public partial class App : Application
         _ocr?.Dispose();
         _tray?.Dispose();
         _showSignal?.Dispose();
-        _singleInstanceMutex?.ReleaseMutex();
+        _exitSignal?.Dispose();
+        try { _singleInstanceMutex?.ReleaseMutex(); } catch { }
         _singleInstanceMutex?.Dispose();
         Shutdown(0);
     }

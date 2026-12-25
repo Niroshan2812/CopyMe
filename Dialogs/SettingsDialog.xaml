@@ -91,11 +91,17 @@
             </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Cancel" Style="{StaticResource DarkButton}" Width="84" Margin="0,0,8,0"
-                    Click="Cancel_Click"/>
-            <Button Content="Save Settings" Style="{StaticResource AccentButton}" Width="110" IsDefault="True"
-                    Click="Save_Click"/>
-        </StackPanel>
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <Button Content="Stop &amp; Exit App" Style="{StaticResource DangerButton}"
+                    HorizontalAlignment="Left" Padding="10,5"
+                    ToolTip="Stop ClipVault completely (stops background monitoring)"
+                    Click="StopExit_Click"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource DarkButton}" Width="84" Margin="0,0,8,0"
+                        Click="Cancel_Click"/>
+                <Button Content="Save Settings" Style="{StaticResource AccentButton}" Width="110" IsDefault="True"
+                        Click="Save_Click"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

@@ -130,4 +130,15 @@ public partial class SettingsDialog : Window
     {
         DialogResult = false;
     }
+
+    private void StopExit_Click(object sender, RoutedEventArgs e)
+    {
+        var confirm = System.Windows.MessageBox.Show(this,
+            "Stop ClipVault completely?\n\nBackground clipboard capture will stop until you launch ClipVault again.",
+            "Stop ClipVault", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        DialogResult = false;
+        (System.Windows.Application.Current as App)?.ExitCleanly();
+    }
 }

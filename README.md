@@ -2,6 +2,32 @@
 
 A fast, native Windows (.NET 9 WPF) unlimited clipboard manager with system tray integration, global hotkey popup, smart auto-detection, reusable snippets, and offline screenshot OCR.
 
+## Build from Source (After Cloning)
+
+### Prerequisites
+- **Windows 10 or 11** (needed for WPF, Win32 clipboard hooks, and built-in offline OCR)
+- **.NET 9 SDK** ([verify with `dotnet --version`](https://dotnet.microsoft.com/download/dotnet/9.0))
+- *No external NuGet packages required.*
+
+### Steps
+
+```powershell
+# 1. Clone the repository and enter the project folder
+git clone <your-repo-url>
+cd <repo-folder>
+
+# 2. Build the Release executable
+dotnet build ClipVault.csproj -c Release
+
+# 3. (Optional) Run the automated self-test
+.\bin\Release\net9.0-windows\ClipVault.exe --self-test
+```
+
+The compiled executable will be at:
+`bin\Release\net9.0-windows\ClipVault.exe`
+
+> Tip: If you are rebuilding over an already-running instance, stop it first with `Stop ClipVault.bat` (or right-click the tray icon → **Exit ClipVault**).
+
 ## Quick Start
 
 1. Double-click **`Start ClipVault.bat`** (or run `bin\Release\net9.0-windows\ClipVault.exe`).
@@ -39,9 +65,25 @@ A fast, native Windows (.NET 9 WPF) unlimited clipboard manager with system tray
 | `Delete` | Delete selected item (when not typing in a text box) |
 | `Esc` | Hide popup to system tray |
 
-## Build & Self-Test
+## Install, Stop & Uninstall
+
+No admin rights are required—everything installs per-user into `%LocalAppData%\ClipVault`.
+
+| Action | How |
+|---|---|
+| **Run (portable)** | Double-click **`Start ClipVault.bat`** |
+| **Install** | Double-click **`Install ClipVault.bat`** — copies the app to `%LocalAppData%\ClipVault`, adds Start Menu shortcuts (`ClipVault`, `Stop ClipVault`, `Uninstall ClipVault`), optional Desktop shortcut & auto-start, and registers **ClipVault** in **Windows Settings → Apps → Installed apps** |
+| **Stop background app** | Double-click **`Stop ClipVault.bat`**, click **Stop & Exit App** inside **Settings**, right-click the tray icon → **Exit ClipVault**, or run `ClipVault.exe --stop` |
+| **Uninstall** | Double-click **`Uninstall ClipVault.bat`**, use the Start Menu **Uninstall ClipVault** shortcut, or uninstall from **Windows Settings → Apps → Installed apps**. Stops any running instance, removes auto-start, shortcuts, and app files, and **asks before deleting** your saved `Vault\` clipboard history |
+
+## Self-Test & Troubleshooting
+
+To re-run the built-in smoke test (verifies smart detection, transforms, storage persistence, deduplication, snippets/tags, archiving, and offline Windows OCR):
 
 ```powershell
-dotnet build d:\sampledEV\ClipVault.csproj -c Release
-d:\sampledEV\bin\Release\net9.0-windows\ClipVault.exe --self-test
+.\bin\Release\net9.0-windows\ClipVault.exe --self-test
+Get-Content .\bin\Release\net9.0-windows\selftest_result.txt
 ```
+
+- Output should show `SELF-TEST PASSED`.
+- If `dotnet build` reports that `ClipVault.exe` is locked by another process, run `Stop ClipVault.bat` first and build again.

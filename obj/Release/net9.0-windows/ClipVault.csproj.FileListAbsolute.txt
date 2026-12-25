@@ -27,3 +27,15 @@ d:\sampledEV\obj\Release\net9.0-windows\refint\ClipVault.dll
 d:\sampledEV\obj\Release\net9.0-windows\ClipVault.pdb
 d:\sampledEV\obj\Release\net9.0-windows\ClipVault.genruntimeconfig.cache
 d:\sampledEV\obj\Release\net9.0-windows\ref\ClipVault.dll
+d:\sampledEV\bin\Release\net9.0-windows\Scripts\install.ps1
+d:\sampledEV\bin\Release\net9.0-windows\Scripts\stop.ps1
+d:\sampledEV\bin\Release\net9.0-windows\Scripts\uninstall.ps1
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\Scripts\install.ps1
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\Scripts\ocr.ps1
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\Scripts\stop.ps1
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\Scripts\uninstall.ps1
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\ClipVault.exe
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\ClipVault.deps.json
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\ClipVault.runtimeconfig.json
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\ClipVault.dll
+C:\Users\Niroshan\.gemini\antigravity\brain\c1eeb752-ad7f-48e7-afa9-65890c336697\scratch\build_check\ClipVault.pdb
